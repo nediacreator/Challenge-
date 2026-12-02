@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BestieDare 💖 - Teen Friendship Quiz</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="theme-sunset">
+
+  <!-- TOP NAVBAR -->
+  <nav class="navbar">
+    <div class="logo" onclick="goHome()">⚡ BestieDare</div>
+    <div class="nav-pills">
+      <button class="nav-btn active" id="nav-create" onclick="switchTab('create')">✨ Create</button>
+      <button class="nav-btn" id="nav-play" onclick="switchTab('play')">🎮 Play Code</button>
+      <button class="nav-btn" id="nav-board" onclick="switchTab('board')">🏆 Scores</button>
+    </div>
+  </nav>
+
+  <!-- VIEW 1: CREATE QUIZ -->
+  <main id="view-create" class="container active-view">
+    <header class="hero-card">
+      <h1>Create Your Friendship Dare 🔥</h1>
+      <p>Pick your vibe, answer 10 questions about yourself, and send the link to your WhatsApp or Snap group chat!</p>
+    </header>
+
+    <!-- Profile & Theme Setup -->
+    <section class="card">
+      <h2>1. Your Profile & Aesthetic</h2>
+      <div class="input-group">
+        <label>Your Name / Nickname</label>
+        <input type="text" id="creator-name" placeholder="e.g., Tiara, Jay, Kayla..." maxlength="18">
+      </div>
+
+      <label>Pick Your Avatar</label>
+      <div class="avatar-grid" id="avatar-grid"></div>
+
+      <label style="margin-top: 14px; display:block;">Choose Card Vibe</label>
+      <div class="theme-grid">
+        <button class="theme-chip active" onclick="setTheme('theme-sunset', this)">🌅 Sunset</button>
+        <button class="theme-chip" onclick="setTheme('theme-cyber', this)">👾 Cyber Pop</button>
+        <button class="theme-chip" onclick="setTheme('theme-matcha', this)">🍵 Matcha</button>
+        <button class="theme-chip" onclick="setTheme('theme-midnight', this)">🌌 Midnight</button>
+      </div>
+    </section>
+
+    <!-- Question Selection -->
+    <section class="card">
+      <div class="section-header">
+        <h2>2. Pick & Answer Questions (<span id="selected-count">0</span>/10)</h2>
+        <button class="small-btn" onclick="openCustomModal()">+ Custom Q</button>
+      </div>
+      
+      <!-- Category Filters -->
+      <div class="cat-scroll" id="category-tabs"></div>
+
+      <!-- Question Bank List -->
+      <div id="question-bank" class="question-list"></div>
+    </section>
+
+    <!-- Generate Link Sticky Bar -->
+    <div class="sticky-footer">
+      <button class="primary-btn pulse" onclick="generateQuizLink()">🚀 Generate My Dare Link!</button>
+    </div>
+  </main>
+
+  <!-- VIEW 2: SHARE SCREEN -->
+  <main id="view-share" class="container">
+    <div class="card center-text">
+      <div class="big-emoji" id="share-avatar">🤩</div>
+      <h2><span id="share-name">Your</span> Dare is Ready! 🎉</h2>
+      <p>Copy the viral message below and drop it in your WhatsApp status or group chat:</p>
+
+      <div class="share-box" id="viral-message-box"></div>
+
+      <button class="primary-btn" onclick="copyShareMessage()">📋 Copy Viral WhatsApp Message</button>
+      <button class="secondary-btn" onclick="previewOwnQuiz()">👀 Test Play My Own Quiz</button>
+    </div>
+  </main>
+
+  <!-- VIEW 3: ENTER CODE / PLAY QUIZ -->
+  <main id="view-play" class="container">
+    <!-- Code Entry Box -->
+    <div id="code-entry-box" class="card center-text">
+      <h2>Got a Dare Code? 🎮</h2>
+      <p>Paste your friend's quiz code below to see how well you actually know them!</p>
+      <textarea id="paste-code-input" rows="3" placeholder="Paste the full dare code here..."></textarea>
+      <button class="primary-btn" onclick="loadFromPastedCode()">Start Challenge 🔥</button>
+    </div>
+
+    <!-- Active Quiz Player -->
+    <div id="quiz-player-box" class="card hidden">
+      <div class="quiz-top-bar">
+        <span id="player-progress">Question 1 of 10</span>
+        <span class="streak-badge" id="streak-badge">🔥 0 Streak</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+      <div class="creator-banner">
+        <span id="quiz-creator-avatar" class="mini-avatar">🤩</span>
+        <div>
+          <small>HOW WELL DO YOU KNOW</small>
+          <h3 id="quiz-creator-name">Tiara</h3>
+        </div>
+      </div>
+
+      <h2 id="active-question-text" class="question-title">Question goes here?</h2>
+      <div id="active-options" class="options-stack"></div>
+    </div>
+
+    <!-- Quiz Results Screen -->
+    <div id="quiz-result-box" class="card center-text hidden">
+      <div class="big-emoji" id="result-emoji">🏆</div>
+      <h2 id="result-rank">Certified Soulmate!</h2>
+      <div class="score-circle">
+        <span id="final-score">8</span>/<span id="final-total">10</span>
+      </div>
+      <p id="result-comment">You know them better than they know themselves!</p>
+
+      <div class="input-group" style="text-align:left; margin-top:15px;">
+        <label>Save your score to this device's leaderboard:</label>
+        <input type="text" id="friend-name-input" placeholder="Enter your name...">
+      </div>
+      <button class="primary-btn" onclick="saveResultScore()">💾 Save My Score</button>
+      <button class="secondary-btn" onclick="switchTab('create')">✨ Make Your Own Quiz</button>
+    </div>
+  </main>
+
+  <!-- VIEW 4: LEADERBOARD -->
+  <main id="view-board" class="container">
+    <div class="card">
+      <h2>🏆 Local Bestie Leaderboard</h2>
+      <p>Scores from challenges played on this phone:</p>
+      <div id="leaderboard-list" class="leaderboard-stack"></div>
+    </div>
+  </main>
+
+  <!-- CUSTOM QUESTION MODAL -->
+  <div id="custom-modal" class="modal hidden">
+    <div class="modal-content">
+      <h3>✍️ Write Your Own Question</h3>
+      <input type="text" id="custom-q-text" placeholder="e.g., What's my biggest ick?">
+      <input type="text" id="custom-opt-1" placeholder="Option 1 (Your real answer ✅)">
+      <input type="text" id="custom-opt-2" placeholder="Option 2">
+      <input type="text" id="custom-opt-3" placeholder="Option 3">
+      <input type="text" id="custom-opt-4" placeholder="Option 4">
+      <div class="modal-actions">
+        <button class="secondary-btn" onclick="closeCustomModal()">Cancel</button>
+        <button class="primary-btn" onclick="addCustomQuestion()">Add Question</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast hidden">Copied to clipboard!</div>
+
+  <script src="script.js"></script>
+</body>
+</html>
